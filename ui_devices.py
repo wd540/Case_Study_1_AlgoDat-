@@ -43,7 +43,7 @@ def run():
             user_emails = []
 
             for user in users:
-                user_emails.append(user["E-Mail"])
+                user_emails.append(user.id)
 
             responsible_user = st.selectbox("Verantwortliche Person", options=user_emails, index=None, placeholder="Bitte verantwortliche Person auswählen")
 
@@ -82,7 +82,7 @@ def run():
 
                         available_emails = []
                         for user in st.session_state.get("users", []):
-                            available_emails.append(user["E-Mail"])
+                            available_emails.append(user.id)
 
                         if available_emails:
                             new_responsible_user = st.selectbox("Neue verantwortliche Person", options=available_emails, index=None, placeholder="Bitte Person auswählen!", key= f"edit_responsible_{selected_device_id}")

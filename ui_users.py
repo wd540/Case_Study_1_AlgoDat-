@@ -1,4 +1,5 @@
 import streamlit as st
+from users import User
 
 @st.dialog("Benutzer entfernen")
 def confirm_delete_user(user_email):
@@ -15,8 +16,8 @@ def confirm_delete_user(user_email):
         st.write(f"Möchtest du wirklich Benutzer {user_email} entfernen?")
         if st.button("Ja, entfernen", key="confirm_use_delete"):
             for user in st.session_state.users:
-                if user["E-Mail"] == user_email:
-                    st.session_state.users.remove(user)
+                if user.id == user_email:
+                    user.delete(st.session_state.users)
                     break
 
             st.session_state.user_message = "Benutzer wurde entfernt."
@@ -55,20 +56,14 @@ def run():
                  st.error("Bitte gültige E-Mail-Adresse verwenden")
 
             else:
-                email_vorhanden = False
-
-                # Überprüfen ob E-Mail schon vorhanden ist
-                for benutzer in st.session_state.users:
-                     if benutzer["E-Mail"] == user_email.strip():
-                          email_vorhanden = True
-                          break
+                vorhandener_benutzer = User.find_by_attribute(st.session_state.users, "id", user_email.strip())
                      
-                if email_vorhanden:
+                if vorhandener_benutzer is not None:
                     st.error("E-Mail-Adresse bereits vorhanden.")
                 # Wenn nicht, dann neuen Benutzer anlegen
                 else:
-                    neuer_benutzer = {"Name": user_name.strip(), "E-Mail": user_email.strip()}
-                    st.session_state.users.append(neuer_benutzer)
+                    neuer_benutzer = User(id=user_email.strip(), name=user_name.strip())
+                    neuer_benutzer.store_data(st.session_state.users)
                     st.success("Benutzer wurde angelegt.")
 
                     st.rerun()
@@ -76,7 +71,11 @@ def run():
     st.subheader("Vorhandene Benutzer")
 
     if st.session_state.users:
-            st.table(st.session_state.users)
+            tabellendaten = []
+
+            for user in User.find_all(st.session_state.users):
+                tabellendaten.append({"Name":user.name, "E-Mail":user.id})
+            st.table(tabellendaten)
     else:
          st.info("Noch keine Benutzer vorhanden")
 
@@ -84,7 +83,7 @@ def run():
         user_emails = []
 
         for user in st.session_state.users:
-            user_emails.append(user["E-Mail"])
+            user_emails.append(user.id)
 
         selected_user_email = st.selectbox("Benutzer zum Entfernen auswählen", options=user_emails, index=None, placeholder="Bitte einen Benutzer auswählen!", key="delete_user_selection")
         if st.button("Benutzer entfernen", disabled=selected_user_email == None, key="open_delete_user"):
