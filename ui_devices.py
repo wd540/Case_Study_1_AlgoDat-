@@ -1,4 +1,5 @@
 import streamlit as st
+from devices import Device
 
 
 @st.dialog("Gerät entfernen")
@@ -7,10 +8,10 @@ def confirm_delete_device(device_id):
     st.write(f"Möchtest du das Gerät wirklich entfernen?")
     if st.button("Ja, entfernen", key="confirm_device_delete"):
         for device in st.session_state.devices:
-            if device["Geräte-ID"] == device_id:
-                st.session_state.devices.remove(device)
+            if device.id == device_id:
+                device.delete(st.session_state.devices)
                 break
-        st.session_state.device_massage = f"Gerät {device_id} wurde entfernt."
+        st.session_state.device_message = f"Gerät {device_id} wurde entfernt."
         st.rerun()
 
     if st.button("Abbrechen", key="cancel_device_delete"):
@@ -57,8 +58,8 @@ def run():
                     nummer = st.session_state.next_device_id
                     device_id = f"{prefix}-{nummer:04d}"
 
-                    new_device = {"Geräte-ID": device_id, "Gerätetyp": device_type, "Verantwortlich": responsible_user}
-                    st.session_state.devices.append(new_device)
+                    new_device = Device(id=device_id, device_name=device_type, managed_by_user_id=responsible_user)
+                    new_device.store_data(st.session_state.devices)
                     st.session_state.next_device_id += 1
                     st.success(f"Gerät {device_id} wurde angelegt.")
 
@@ -70,15 +71,15 @@ def run():
             device_ids = []
 
             for device in st.session_state.devices:
-                device_ids.append(device["Geräte-ID"])
+                device_ids.append(device.id)
 
             selected_device_id = st.selectbox("Gerät auswählen", options=device_ids, index=None, placeholder="Bitte ein Gerät auswählen", key="edit_device_selection")
 
-            if selected_device_id != None:
-                for device in st.session_state.devices:
-                    if device["Geräte-ID"] == selected_device_id:
-                        st.write("Gerätetyp:", device["Gerätetyp"])
-                        st.write("Bisher verantwortlich:", device["Verantwortlich"])
+            if selected_device_id is not None:
+                device = Device.find_by_attribute(st.session_state.devices, "id", selected_device_id)
+                if device is not None:
+                        st.write("Gerätetyp:", device.device_name)
+                        st.write("Bisher verantwortlich:", device.managed_by_user_id)
 
                         available_emails = []
                         for user in st.session_state.get("users", []):
@@ -91,7 +92,8 @@ def run():
                                 if new_responsible_user == None:
                                     st.error("Bitte Person auswählen!")
                                 else:
-                                    device["Verantwortlich"] = new_responsible_user
+                                    device.set_managed_by_user_id(new_responsible_user)
+                                    device.store_data(st.session_state.devices)
                                     st.session_state.device_message = "Verantwortliche Person wurde geändert."
                                     st.rerun()
                         else:
@@ -99,7 +101,7 @@ def run():
 
                         if st.button("Gerät entfernen", key=f"delete_{selected_device_id}"):
                             confirm_delete_device(selected_device_id)
-                        break
+                        
         
         else:
             st.info("Bitte zuerst ein Gerät anlegen.")
@@ -107,6 +109,10 @@ def run():
 
     st.subheader("Vorhandene Geräte")
     if st.session_state.devices:
-        st.table(st.session_state.devices)
+        tabellendaten = []
+
+        for device in Device.find_all(st.session_state.devices):
+            tabellendaten.append({"Geräte-ID": device.id, "Gerätetyp": device.device_name, "Verantwortlich": device.managed_by_user_id})
+        st.table(tabellendaten)
     else:
         st.info("Noch keine Geräte vorhanden.")

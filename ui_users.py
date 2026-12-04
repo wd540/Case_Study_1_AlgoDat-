@@ -6,7 +6,7 @@ def confirm_delete_user(user_email):
     verantwortlich = False
 
     for device in st.session_state.get("devices", []):
-        if device["Verantwortlich"] == user_email:
+        if device.managed_by_user_id == user_email:
             verantwortlich = True
             break
 
