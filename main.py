@@ -15,6 +15,12 @@ def confirm_reset():
         st.rerun()
 
 
+st.set_page_config(
+    page_title="Hochschul-Geräteverwaltung",
+    layout="wide"
+)
+
+
 st.title("Hochschul-Geräteverwaltung")
 
 tab_devices, tab_users = st.tabs(["Geräteverwaltung", "Benutzerverwaltung"])
