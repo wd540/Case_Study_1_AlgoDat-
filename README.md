@@ -1,4 +1,4 @@
-# Case_Study_1_AlgoDat-
+# Case_Study_AlgoDat
 
 Wir haben beide zusammen am Projekt gearbeitet.
 Auch wenn alle Commits in CaseStudyII von Luis sind, hat David seinen Teil beigetragen, es wurde nur von Luis´ account aus commitet.
